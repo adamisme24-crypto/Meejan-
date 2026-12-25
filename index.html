@@ -630,6 +630,33 @@
       </div>
     </div>
 
+    <!-- Install App Popup Banner -->
+    <div id="install-banner" class="hidden absolute inset-x-3 bottom-20 z-40 surface-card rounded-3xl p-4 shadow-2xl border border-amber-400/35 pop-in">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl shrink-0 shadow flex items-center justify-center" style="background: linear-gradient(135deg,#0f172a,#1e293b); border: 1px solid rgba(251,191,36,0.35);"><svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M37 16a16 16 0 1 0 10 28 13 13 0 1 1-10-28z" fill="#fbbf24"/><polygon points="43,22 45,27 50,27 46,30 47,35 43,32 39,35 40,30 36,27 41,27" fill="#fde047"/></svg></div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold tracking-tight">Install Meezan</h4>
+              <p class="text-[11px] muted-text leading-snug mt-0.5">Add to your home screen for full-screen access &amp; offline prayer times.</p>
+            </div>
+            <button id="install-banner-close" type="button" aria-label="Close" class="p-1 rounded-lg muted-text hover:text-amber-500">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <p id="install-banner-steps" class="hidden text-[10px] text-amber-500 font-medium mt-2 leading-relaxed"></p>
+          <div class="flex items-center gap-2 mt-3">
+            <button id="install-banner-btn" type="button" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition active:scale-[0.98]">
+              Add to Home Screen
+            </button>
+            <button id="install-banner-later" type="button" class="px-3 py-2 rounded-xl surface-card-interactive text-[11px] font-semibold muted-text">
+              Later
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- First-Launch Location Modal -->
     <div id="location-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
       <div class="surface-card rounded-3xl w-full p-5 pop-in shadow-2xl space-y-4">
@@ -4243,16 +4270,84 @@
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
 
-    // PWA Install Prompt capture (Android Chrome / Edge)
+    // PWA Install Prompt capture + automatic in-app popup (Android Chrome / Edge / iOS)
     let deferredInstallPrompt = null;
+    const INSTALL_DISMISS_KEY = 'meezan_install_dismissed_v1';
+
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function hideInstallBanner(remember = false) {
+      const b = document.getElementById('install-banner');
+      if (b) b.classList.add('hidden');
+      if (remember) {
+        try { localStorage.setItem(INSTALL_DISMISS_KEY, new Date().toISOString().slice(0, 10)); } catch (e) {}
+      }
+    }
+
+    function showInstallBannerIfEligible() {
+      if (isAppInstalled()) return;
+      try {
+        const dismissedDay = localStorage.getItem(INSTALL_DISMISS_KEY);
+        if (dismissedDay === new Date().toISOString().slice(0, 10)) return;
+      } catch (e) {}
+      if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
+      const b = document.getElementById('install-banner');
+      if (b) {
+        b.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    async function triggerInstallOrGuide() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') hideInstallBanner(true);
+        } catch (e) {}
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const stepsEl = document.getElementById('install-banner-steps');
+      const msg = isIOS
+        ? 'Tap the Share icon at the bottom of Safari, then choose "Add to Home Screen".'
+        : "Tap Chrome's top-right ⋮ menu, then choose Install app or Add to Home screen.";
+      if (stepsEl) {
+        stepsEl.textContent = msg;
+        stepsEl.classList.remove('hidden');
+        const b = document.getElementById('install-banner');
+        if (b) b.classList.remove('hidden');
+      } else if (typeof showToast === 'function') {
+        showToast(msg);
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      showInstallBannerIfEligible();
       if (typeof render === 'function' && state && state.tab === 'settings') render();
     });
+
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      hideInstallBanner(true);
       if (typeof showToast === 'function') showToast('Meezan installed to your home screen!');
+    });
+
+    const ibBtn = document.getElementById('install-banner-btn');
+    if (ibBtn) ibBtn.addEventListener('click', () => triggerInstallOrGuide());
+    const ibLater = document.getElementById('install-banner-later');
+    if (ibLater) ibLater.addEventListener('click', () => hideInstallBanner(true));
+    const ibClose = document.getElementById('install-banner-close');
+    if (ibClose) ibClose.addEventListener('click', () => hideInstallBanner(true));
+
+    // Also show friendly popup shortly after load if not installed & no modal is open
+    window.addEventListener('load', () => {
+      setTimeout(() => showInstallBannerIfEligible(), 2500);
     });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {

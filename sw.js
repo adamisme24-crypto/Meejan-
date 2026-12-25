@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meezan-pwa-v2';
+const CACHE_NAME = 'meezan-pwa-v3';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
