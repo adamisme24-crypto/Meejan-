@@ -266,33 +266,57 @@
       white-space: nowrap;
     }
 
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(340px) rotate(420deg); opacity: 0; }
+    /* Meezan install prompt */
+    #meezan-install-banner {
+      position: fixed; left: 16px; right: 16px; bottom: 18px; z-index: 9999;
+      max-width: 440px; margin: 0 auto; padding: 15px;
+      color: #f8fafc; background: #101b30;
+      border: 1px solid rgba(234,179,8,.35); border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(2,6,23,.32);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      display: none; animation: meezanInstallIn .25s ease-out;
     }
-    .confetti-dot {
-      position: absolute;
-      top: -10px;
-      width: 7px;
-      height: 11px;
-      border-radius: 3px;
-      animation: confettiFall 1.85s ease-out forwards;
-      pointer-events: none;
+    #meezan-install-banner.visible { display: block; }
+    #meezan-install-banner .mi-row { display:flex; align-items:center; gap:12px; }
+    #meezan-install-banner .mi-icon {
+      width:48px; height:48px; flex:0 0 48px; border-radius:14px; overflow:hidden;
+      background:#0f172a;
     }
+    #meezan-install-banner .mi-icon img { width:100%; height:100%; object-fit:cover; }
+    #meezan-install-banner .mi-copy { flex:1; min-width:0; }
+    #meezan-install-banner .mi-title { font-weight:800; font-size:15px; }
+    #meezan-install-banner .mi-desc { color:#cbd5e1; font-size:12px; line-height:1.45; margin-top:3px; }
+    #meezan-install-banner .mi-actions { display:flex; align-items:center; gap:9px; margin-top:13px; }
+    #meezan-install-banner button { border:0; border-radius:12px; padding:10px 14px; font:600 13px Inter, sans-serif; cursor:pointer; }
+    #meezan-install-btn { color:#111827; background:#fbbf24; flex:1; }
+    #meezan-install-dismiss { color:#e2e8f0; background:rgba(255,255,255,.10); }
+    @keyframes meezanInstallIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
   </style>
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <meta name="theme-color" content="#d97706" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Meezan" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon.svg" />
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 p-0 sm:p-4 lg:p-8">
+
+  <section id="meezan-install-banner" role="dialog" aria-label="Install Meezan">
+    <div class="mi-row">
+      <div class="mi-icon"><img src="/icon-192.png" alt="Meezan app icon"></div>
+      <div class="mi-copy">
+        <div class="mi-title">Install Meezan</div>
+        <div class="mi-desc">Add Meezan to your home screen for quick access to prayer times, Qibla and your daily worship tracker.</div>
+      </div>
+    </div>
+    <div class="mi-actions">
+      <button id="meezan-install-btn" type="button">Install app</button>
+      <button id="meezan-install-dismiss" type="button">Not now</button>
+    </div>
+  </section>
+
 
   <!-- Side Demo Controls -->
   <aside class="hidden w-full max-w-[420px] lg:max-w-[300px] px-4 pt-4 lg:p-0 flex-col gap-3 lg:sticky lg:top-8">
@@ -382,10 +406,14 @@
       </div>
     </div>
 
-    <!-- Top safe-area spacer (real device provides status bar) -->
-    <div class="flex items-center justify-end px-5 pt-2.5 pb-0.5 text-[11px] font-semibold select-none shrink-0 min-h-[14px]">
-      <span id="status-clock" class="hidden"></span>
-      <span id="pause-pill-top" class="text-[10px] font-bold text-sky-400"></span>
+    <!-- Status Bar -->
+    <div class="flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold select-none shrink-0">
+      <span id="status-clock">15:24</span>
+      <div class="flex items-center gap-1.5 opacity-80">
+        <span id="pause-pill-top" class="text-[10px] font-bold text-sky-400"></span>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-full" class="w-4 h-4"></i>
+      </div>
     </div>
 
     <!-- Toast -->
@@ -604,54 +632,6 @@
           <div class="grid grid-cols-2 gap-2">
             <button id="cycle-end-btn" type="button" class="py-2.5 rounded-xl text-xs font-bold surface-card-interactive">End Pause</button>
             <button id="cycle-save-btn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-rose-500 text-white hover:bg-rose-400 transition">Start Pause</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Milestone Celebration Modal -->
-    <div id="celebrate-modal" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="surface-card rounded-3xl w-full max-w-[340px] p-6 pop-in shadow-2xl text-center relative overflow-hidden space-y-3.5">
-        <div id="confetti-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
-        <div class="relative z-10 flex flex-col items-center">
-          <div class="w-16 h-16 rounded-full flex items-center justify-center mb-3 shadow-lg" style="background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(245,158,11,0.28)); border: 2px solid rgba(251,191,36,0.55);">
-            <i id="celebrate-icon" data-lucide="sparkles" class="w-8 h-8 text-amber-400"></i>
-          </div>
-          <span id="celebrate-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 mb-2">Milestone</span>
-          <h3 id="celebrate-title" class="text-lg font-extrabold tracking-tight">MashaAllah!</h3>
-          <p id="celebrate-subtitle" class="text-xs muted-text mt-1 leading-relaxed"></p>
-          <div class="mt-3 px-3.5 py-2.5 rounded-2xl bg-amber-400/10 border border-amber-400/20 w-full">
-            <p id="celebrate-dua" class="text-[11px] font-medium leading-relaxed"></p>
-          </div>
-          <button id="close-celebrate-modal" type="button" class="mt-4 w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition active:scale-[0.98]">
-            Alhamdulillah • Continue
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Install App Popup Banner -->
-    <div id="install-banner" class="hidden absolute inset-x-3 bottom-20 z-40 surface-card rounded-3xl p-4 shadow-2xl border border-amber-400/35 pop-in">
-      <div class="flex items-start gap-3">
-        <div class="w-11 h-11 rounded-2xl shrink-0 shadow flex items-center justify-center" style="background: linear-gradient(135deg,#0f172a,#1e293b); border: 1px solid rgba(251,191,36,0.35);"><svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M37 16a16 16 0 1 0 10 28 13 13 0 1 1-10-28z" fill="#fbbf24"/><polygon points="43,22 45,27 50,27 46,30 47,35 43,32 39,35 40,30 36,27 41,27" fill="#fde047"/></svg></div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-xs font-extrabold tracking-tight">Install Meezan</h4>
-              <p class="text-[11px] muted-text leading-snug mt-0.5">Add to your home screen for full-screen access &amp; offline prayer times.</p>
-            </div>
-            <button id="install-banner-close" type="button" aria-label="Close" class="p-1 rounded-lg muted-text hover:text-amber-500">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-          <p id="install-banner-steps" class="hidden text-[10px] text-amber-500 font-medium mt-2 leading-relaxed"></p>
-          <div class="flex items-center gap-2 mt-3">
-            <button id="install-banner-btn" type="button" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition active:scale-[0.98]">
-              Add to Home Screen
-            </button>
-            <button id="install-banner-later" type="button" class="px-3 py-2 rounded-xl surface-card-interactive text-[11px] font-semibold muted-text">
-              Later
-            </button>
           </div>
         </div>
       </div>
@@ -1203,7 +1183,6 @@
         locationPrompted: false,
         gpsTzOffset: null,
         permanentDefaultLocation: null,
-        celebratedKeys: {},
         dateFormat: 'hijri',
         hijriOffset: 0,
         highLatRule: 'Middle of Night',
@@ -1326,160 +1305,6 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
-    }
-    // ============ FIREBASE AUTH (GOOGLE) & CLOUD SYNC ============
-    // Paste your Firebase web app config here, OR enter it inside Settings -> Account & Cloud Sync
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-    const FIREBASE_CFG_KEY = 'meezan_firebase_config_v1';
-    let fbAuth = null;
-    let fbDb = null;
-    let fbUser = null;
-    let fbSyncTimer = null;
-    let fbLastSynced = null;
-    let fbStatusMsg = '';
-    let fbInitialized = false;
-
-    function getFirebaseConfig() {
-      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
-        return DEFAULT_FIREBASE_CONFIG;
-      }
-      try {
-        const raw = localStorage.getItem(FIREBASE_CFG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function isFirebaseConfigured() {
-      return !!getFirebaseConfig();
-    }
-
-    function initFirebaseIfReady() {
-      const cfg = getFirebaseConfig();
-      if (!cfg) return false;
-      if (typeof window.firebase === 'undefined') return false;
-      try {
-        if (!window.firebase.apps || !window.firebase.apps.length) {
-          window.firebase.initializeApp(cfg);
-        }
-        fbAuth = window.firebase.auth();
-        fbDb = window.firebase.firestore();
-        if (!fbInitialized) {
-          fbInitialized = true;
-          fbAuth.onAuthStateChanged(async (user) => {
-            fbUser = user || null;
-            if (fbUser) {
-              await pullCloudState(true);
-            }
-            render();
-          });
-        }
-        return true;
-      } catch (e) {
-        fbStatusMsg = 'Could not initialize Firebase — check your config keys.';
-        return false;
-      }
-    }
-
-    function getSyncableState() {
-      const clone = JSON.parse(JSON.stringify(state));
-      clone.compassLive = false;
-      clone.updatedAt = new Date().toISOString();
-      return clone;
-    }
-
-    async function pushCloudState(quiet = true) {
-      if (!fbUser || !fbDb) return;
-      try {
-        const payload = getSyncableState();
-        await fbDb.collection('users').doc(fbUser.uid).collection('app').doc('state').set(payload, { merge: true });
-        fbLastSynced = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        fbStatusMsg = '';
-        if (!quiet) {
-          render();
-          showToast('Synced to your Google account');
-        }
-      } catch (e) {
-        if (!quiet) showToast('Sync failed — check internet or Firestore rules');
-      }
-    }
-
-    function scheduleCloudSync() {
-      if (!fbUser || !fbDb) return;
-      clearTimeout(fbSyncTimer);
-      fbSyncTimer = setTimeout(() => pushCloudState(true), 1200);
-    }
-
-    async function pullCloudState(mergeIfEmpty = true) {
-      if (!fbUser || !fbDb) return;
-      try {
-        const snap = await fbDb.collection('users').doc(fbUser.uid).collection('app').doc('state').get();
-        if (snap.exists) {
-          const remote = snap.data();
-          if (remote && typeof remote === 'object') {
-            state = Object.assign(defaultState(), state, remote);
-            state.compassLive = false;
-            if (state.permanentDefaultLocation && !loadPermanentDefaultLocation()) {
-              try { localStorage.setItem(PERM_LOC_KEY, JSON.stringify(state.permanentDefaultLocation)); } catch (e) {}
-            }
-            computePrayerTimesForState();
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            fbLastSynced = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-            render();
-            showToast('Loaded your synced Meezan data');
-          }
-        } else if (mergeIfEmpty) {
-          await pushCloudState(true);
-          showToast('Backup saved to your Google account');
-        }
-      } catch (e) {
-        fbStatusMsg = 'Could not load cloud backup — check Firestore rules.';
-      }
-    }
-
-    async function signInWithGoogle() {
-      if (!initFirebaseIfReady()) {
-        showToast('Add your Firebase config first (Settings → Cloud Sync)');
-        return;
-      }
-      try {
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        await fbAuth.signInWithPopup(provider);
-      } catch (e) {
-        // Mobile browsers sometimes block popups — fall back to redirect
-        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
-          try {
-            const provider = new window.firebase.auth.GoogleAuthProvider();
-            await fbAuth.signInWithRedirect(provider);
-          } catch (err) {
-            showToast('Sign-in failed — check authorized domains in Firebase');
-          }
-        } else if (e && e.code !== 'auth/popup-closed-by-user') {
-          showToast('Sign-in failed — check Firebase Auth setup');
-        }
-      }
-    }
-
-    async function signOutGoogle() {
-      if (!fbAuth) return;
-      try {
-        await fbAuth.signOut();
-        fbUser = null;
-        fbLastSynced = null;
-        render();
-        showToast('Signed out (local data kept safe)');
-      } catch (e) {}
     }
 
     let state = loadState();
@@ -1574,102 +1399,6 @@
         showToast(`${p.name} reset`);
       }
       updateTodayTrend(); saveState(); render();
-      checkDailyMilestones();
-    }
-
-    function triggerCelebration({ key, badge, title, subtitle, dua, icon = 'sparkles' }) {
-      if (!state.celebratedKeys || typeof state.celebratedKeys !== 'object') state.celebratedKeys = {};
-      if (state.celebratedKeys[key]) return;
-      state.celebratedKeys[key] = true;
-      saveState();
-
-      const modal = document.getElementById('celebrate-modal');
-      if (!modal) return;
-      const bEl = document.getElementById('celebrate-badge');
-      const tEl = document.getElementById('celebrate-title');
-      const sEl = document.getElementById('celebrate-subtitle');
-      const dEl = document.getElementById('celebrate-dua');
-      const iEl = document.getElementById('celebrate-icon');
-      const cLayer = document.getElementById('confetti-layer');
-      if (bEl) bEl.textContent = badge;
-      if (tEl) tEl.textContent = title;
-      if (sEl) sEl.textContent = subtitle;
-      if (dEl) dEl.textContent = dua;
-      if (iEl) iEl.setAttribute('data-lucide', icon);
-
-      // Gentle gold & emerald confetti burst (no external libraries)
-      if (cLayer) {
-        const colors = ['#fbbf24', '#34d399', '#f59e0b', '#10b981', '#fde68a', '#6ee7b7'];
-        cLayer.innerHTML = Array.from({ length: 22 }).map((_, idx) => {
-          const left = Math.round((idx / 22) * 100 + (Math.random() * 4 - 2));
-          const delay = (Math.random() * 0.45).toFixed(2);
-          const dur = (1.45 + Math.random() * 0.65).toFixed(2);
-          const col = colors[idx % colors.length];
-          return `<span class="confetti-dot" style="left:${left}%;background:${col};animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
-        }).join('');
-      }
-
-      modal.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-
-      // Gentle celebratory chime if audio is unlocked and not silent
-      if (typeof playChime === 'function' && state.alarmTone !== 'silent') {
-        try { playChime('chime'); } catch (e) {}
-      }
-    }
-
-    function checkDailyMilestones() {
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const donePrayers = state.prayers.filter(p => p.status === 'done' || p.status === 'late' || p.status === 'excused').length;
-      if (donePrayers === 5) {
-        triggerCelebration({
-          key: `${todayKey}:prayers`,
-          badge: '5/5 Complete',
-          title: 'MashaAllah! All 5 Prayers Done',
-          subtitle: 'You finished every daily prayer today. Keep this steady momentum going.',
-          dua: 'May Allah accept your Salah, forgive your shortcomings, and keep your heart firm.',
-          icon: 'award'
-        });
-        return;
-      }
-
-      if (state.deeds && state.deeds.length > 0) {
-        const doneDeeds = state.deeds.filter(d => d.status === 'done' || d.status === 'excused').length;
-        if (doneDeeds === state.deeds.length) {
-          triggerCelebration({
-            key: `${todayKey}:deeds`,
-            badge: 'Daily Deeds Done',
-            title: 'BarakAllah! Every Deed Complete',
-            subtitle: `All ${state.deeds.length} daily good deeds logged for today.`,
-            dua: 'The most beloved deeds to Allah are those done consistently, even if small.',
-            icon: 'sparkles'
-          });
-          return;
-        }
-      }
-
-      const totalQadaLeft = Object.values(state.qadaBacklog).reduce((a, b) => a + b, 0);
-      const qadaDoneToday = Object.values(state.qadaLoggedToday).reduce((a, b) => a + b, 0);
-      const qadaDailyGoal = Math.max(0, state.qadaDailyPace || 0);
-      if (totalQadaLeft === 0) {
-        triggerCelebration({
-          key: 'all_qada_done',
-          badge: 'Backlog Cleared',
-          title: 'SubhanAllah! All Qada Complete',
-          subtitle: 'Your missed prayer backlog is now zero. What a milestone.',
-          dua: 'Alhamdulillah — may Allah accept every single make-up prayer you completed.',
-          icon: 'trophy'
-        });
-      } else if (qadaDailyGoal > 0 && qadaDoneToday >= qadaDailyGoal) {
-        triggerCelebration({
-          key: `${todayKey}:qada_daily`,
-          badge: `${qadaDoneToday}/${qadaDailyGoal} Qada Today`,
-          title: 'Alhamdulillah! Daily Qada Complete',
-          subtitle: "You hit today's make-up prayer target. Every prayer brings you closer to zero.",
-          dua: 'Step by step, day by day — may Allah reward your sincerity and ease your path.',
-          icon: 'check-circle-2'
-        });
-      }
     }
 
     function togglePrayerRule(id, e) {
@@ -1719,7 +1448,6 @@
         showToast(`${d.title} done (+${d.xp} XP)`, undoDeed(d.xp));
       }
       saveState(); render();
-      checkDailyMilestones();
     }
 
     function logQada(prayerId, delta) {
@@ -1742,7 +1470,6 @@
         showToast(`Undid Qada ${tPrayer(prayerId)}`);
       }
       saveState(); render();
-      if (delta > 0) checkDailyMilestones();
     }
 
     function logQadaFast(delta) {
@@ -2020,16 +1747,6 @@
           </div>
 
           ${state.trackSubTab === 'today' ? `
-            ${donePrayers === 5 ? `
-            <div class="rounded-2xl px-4 py-3 flex items-center gap-3 border border-emerald-400/35" style="background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(245,158,11,0.08));">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-                <i data-lucide="award" class="w-5 h-5 text-emerald-500"></i>
-              </div>
-              <div class="min-w-0">
-                <p class="text-xs font-extrabold text-emerald-600">MashaAllah! All 5 daily prayers done</p>
-                <p class="text-[10px] muted-text">May Allah accept your Salah today.</p>
-              </div>
-            </div>` : ''}
             <!-- Global Auto Rule + Menopause Pause Bar -->
             <div class="grid grid-cols-1 gap-2">
               <div class="flex items-center justify-between surface-card rounded-2xl px-3.5 py-2.5">
@@ -2276,25 +1993,6 @@
 
       return `
         <div class="space-y-4">
-          ${totalLeft === 0 ? `
-          <div class="rounded-2xl px-4 py-3 flex items-center gap-3 border border-amber-400/40" style="background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(16,185,129,0.12));">
-            <div class="w-9 h-9 rounded-xl bg-amber-400/25 flex items-center justify-center shrink-0">
-              <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-amber-600">SubhanAllah! All Qada caught up</p>
-              <p class="text-[10px] muted-text">Your missed prayer backlog is now zero.</p>
-            </div>
-          </div>` : (dailyGoalSum > 0 && doneToday >= dailyGoalSum ? `
-          <div class="rounded-2xl px-4 py-3 flex items-center gap-3 border border-emerald-400/35" style="background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(245,158,11,0.08));">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-              <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-emerald-600">Alhamdulillah! Daily Qada goal done</p>
-              <p class="text-[10px] muted-text">${doneToday}/${dailyGoalSum} logged today — well done!</p>
-            </div>
-          </div>` : '')}
           <div class="flex items-center justify-between pt-1">
             <div>
               <div class="flex items-center gap-2">
@@ -2697,56 +2395,6 @@
                 <p class="text-[10px] muted-text mt-0.5 tabular-nums">05:17 · 15:42</p>
               </button>
             </div>
-          </div>
-
-          <div class="surface-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase tracking-wider muted-text">Account &amp; Cloud Sync</h3>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${fbUser ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/15 muted-text'}">${fbUser ? 'Synced' : 'Guest mode'}</span>
-            </div>
-            ${fbUser ? `
-              <div class="flex items-center gap-3">
-                ${fbUser.photoURL
-                  ? `<img src="${fbUser.photoURL}" alt="" class="w-10 h-10 rounded-full object-cover border border-amber-400/40" />`
-                  : `<div class="w-10 h-10 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500 font-bold text-sm">${(fbUser.displayName || fbUser.email || 'M')[0].toUpperCase()}</div>`}
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold truncate">${fbUser.displayName || 'Google Account'}</p>
-                  <p class="text-[10px] muted-text truncate">${fbUser.email || ''}</p>
-                  ${fbLastSynced ? `<p class="text-[10px] text-emerald-500 mt-0.5">Last synced ${fbLastSynced}</p>` : ''}
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="fb-sync-now-btn" type="button" class="surface-card-interactive py-2 rounded-xl text-xs font-semibold text-emerald-500">Sync Now</button>
-                <button id="fb-signout-btn" type="button" class="surface-card-interactive py-2 rounded-xl text-xs font-semibold muted-text">Sign Out</button>
-              </div>
-            ` : `
-              <p class="text-[11px] muted-text leading-relaxed">Sign in with Google to back up and sync your prayers, Qada backlog, streaks, and settings across devices.</p>
-              <button id="fb-google-signin-btn" type="button" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                <i data-lucide="cloud" class="w-4 h-4"></i>
-                Sign in with Google
-              </button>
-              ${fbStatusMsg ? `<p class="text-[10px] text-rose-400">${fbStatusMsg}</p>` : ''}
-              ${!isFirebaseConfigured() ? `
-                <details class="pt-1">
-                  <summary class="text-[11px] font-semibold text-amber-500 cursor-pointer">Firebase Setup (paste web config)</summary>
-                  <div class="mt-2 space-y-2">
-                    <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full rounded-xl p-2 text-[10px] font-mono bg-slate-500/10 outline-none border border-slate-500/20"></textarea>
-                    <button id="fb-save-config-btn" type="button" class="w-full py-1.5 rounded-xl bg-slate-500/15 text-xs font-semibold">Save Firebase Config</button>
-                  </div>
-                </details>
-              ` : `
-                <button id="fb-clear-config-btn" type="button" class="text-[10px] muted-text underline">Reset Firebase config</button>
-              `}
-            `}
-          </div>
-
-          <div class="surface-card rounded-3xl p-4 space-y-2.5">
-            <h3 class="text-xs font-bold uppercase tracking-wider muted-text">Install App</h3>
-            <p class="text-[11px] muted-text leading-relaxed">Add Meezan to your home screen for full-screen access and offline support.</p>
-            <button id="pwa-install-btn" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-500/15 text-emerald-600 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              Add to Home Screen
-            </button>
           </div>
 
           <div class="surface-card rounded-3xl p-4 space-y-3">
@@ -3427,57 +3075,6 @@
         }
       });
 
-      const pwaInstallBtn = document.getElementById('pwa-install-btn');
-      if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          try { await deferredInstallPrompt.userChoice; } catch (e) {}
-          deferredInstallPrompt = null;
-        } else {
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-          showToast(isIOS
-            ? 'In Safari: tap Share icon → Add to Home Screen'
-            : 'In browser menu (⋮): tap Install app / Add to Home screen');
-        }
-      });
-
-      const fbSignInBtn = document.getElementById('fb-google-signin-btn');
-      if (fbSignInBtn) fbSignInBtn.addEventListener('click', () => signInWithGoogle());
-
-      const fbSyncBtn = document.getElementById('fb-sync-now-btn');
-      if (fbSyncBtn) fbSyncBtn.addEventListener('click', () => pushCloudState(false));
-
-      const fbSignOutBtn = document.getElementById('fb-signout-btn');
-      if (fbSignOutBtn) fbSignOutBtn.addEventListener('click', () => signOutGoogle());
-
-      const fbSaveCfgBtn = document.getElementById('fb-save-config-btn');
-      if (fbSaveCfgBtn) fbSaveCfgBtn.addEventListener('click', () => {
-        const ta = document.getElementById('fb-config-input');
-        if (!ta || !ta.value.trim()) return;
-        try {
-          const parsed = JSON.parse(ta.value.trim());
-          if (!parsed.apiKey || !parsed.projectId) {
-            showToast('Config must include apiKey and projectId');
-            return;
-          }
-          localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
-          fbInitialized = false;
-          initFirebaseIfReady();
-          render();
-          showToast('Firebase config saved — tap Sign in with Google');
-        } catch (e) {
-          showToast('Paste valid JSON from Firebase Console');
-        }
-      });
-
-      const fbClearCfgBtn = document.getElementById('fb-clear-config-btn');
-      if (fbClearCfgBtn) fbClearCfgBtn.addEventListener('click', () => {
-        try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
-        fbInitialized = false; fbAuth = null; fbDb = null; fbUser = null;
-        render();
-        showToast('Firebase config cleared');
-      });
-
       document.querySelectorAll('.set-time-fmt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const fmt = btn.getAttribute('data-set-time-fmt');
@@ -3834,7 +3431,7 @@
     let activeTourIndex = 0;
 
     function isAnyModalOpen() {
-      return ['celebrate-modal', 'location-modal', 'deed-modal', 'qada-timeline-modal', 'reset-streak-modal', 'task-actions-modal', 'qibla-modal', 'cycle-modal', 'qada-info-modal']
+      return ['location-modal', 'deed-modal', 'qada-timeline-modal', 'reset-streak-modal', 'task-actions-modal', 'qibla-modal', 'cycle-modal', 'qada-info-modal']
         .some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -4251,109 +3848,78 @@
       });
     });
 
-    const closeCelebrateBtn = document.getElementById('close-celebrate-modal');
-    if (closeCelebrateBtn) closeCelebrateBtn.addEventListener('click', () => {
-      const m = document.getElementById('celebrate-modal');
-      if (m) m.classList.add('hidden');
-    });
-
     const locSkipBtn = document.getElementById('loc-skip-btn');
     if (locSkipBtn) locSkipBtn.addEventListener('click', () => {
       closeLocationModal(true);
     });
 
-    window.addEventListener('load', () => { initFirebaseIfReady(); });
     render();
     if (!state.locationPrompted) {
       const m = document.getElementById('location-modal');
       if (m) m.classList.remove('hidden');
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
+  </script>
 
-    // PWA Install Prompt capture + automatic in-app popup (Android Chrome / Edge / iOS)
-    let deferredInstallPrompt = null;
-    const INSTALL_DISMISS_KEY = 'meezan_install_dismissed_v1';
-
-    function isAppInstalled() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function hideInstallBanner(remember = false) {
-      const b = document.getElementById('install-banner');
-      if (b) b.classList.add('hidden');
-      if (remember) {
-        try { localStorage.setItem(INSTALL_DISMISS_KEY, new Date().toISOString().slice(0, 10)); } catch (e) {}
-      }
-    }
-
-    function showInstallBannerIfEligible() {
-      if (isAppInstalled()) return;
-      try {
-        const dismissedDay = localStorage.getItem(INSTALL_DISMISS_KEY);
-        if (dismissedDay === new Date().toISOString().slice(0, 10)) return;
-      } catch (e) {}
-      if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return;
-      const b = document.getElementById('install-banner');
-      if (b) {
-        b.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-      }
-    }
-
-    async function triggerInstallOrGuide() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        try {
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') hideInstallBanner(true);
-        } catch (e) {}
-        deferredInstallPrompt = null;
-        return;
-      }
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const stepsEl = document.getElementById('install-banner-steps');
-      const msg = isIOS
-        ? 'Tap the Share icon at the bottom of Safari, then choose "Add to Home Screen".'
-        : "Tap Chrome's top-right ⋮ menu, then choose Install app or Add to Home screen.";
-      if (stepsEl) {
-        stepsEl.textContent = msg;
-        stepsEl.classList.remove('hidden');
-        const b = document.getElementById('install-banner');
-        if (b) b.classList.remove('hidden');
-      } else if (typeof showToast === 'function') {
-        showToast(msg);
-      }
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      showInstallBannerIfEligible();
-      if (typeof render === 'function' && state && state.tab === 'settings') render();
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      hideInstallBanner(true);
-      if (typeof showToast === 'function') showToast('Meezan installed to your home screen!');
-    });
-
-    const ibBtn = document.getElementById('install-banner-btn');
-    if (ibBtn) ibBtn.addEventListener('click', () => triggerInstallOrGuide());
-    const ibLater = document.getElementById('install-banner-later');
-    if (ibLater) ibLater.addEventListener('click', () => hideInstallBanner(true));
-    const ibClose = document.getElementById('install-banner-close');
-    if (ibClose) ibClose.addEventListener('click', () => hideInstallBanner(true));
-
-    // Also show friendly popup shortly after load if not installed & no modal is open
-    window.addEventListener('load', () => {
-      setTimeout(() => showInstallBannerIfEligible(), 2500);
-    });
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+  <script>
+    // Register the service worker required for installable PWA behaviour.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js").catch((err) => {
+          console.warn("Meezan service worker registration failed:", err);
+        });
       });
     }
+
+    // Browsers only allow the native install prompt after a user gesture.
+    // Show our own Meezan-branded prompt when the browser says installation is available.
+    (() => {
+      let installPromptEvent = null;
+      const banner = document.getElementById("meezan-install-banner");
+      const installButton = document.getElementById("meezan-install-btn");
+      const dismissButton = document.getElementById("meezan-install-dismiss");
+      const snoozeKey = "meezan-install-dismissed-until";
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      if (!banner || isStandalone) return;
+
+      function showBannerWhenReady() {
+        const dismissedUntil = Number(localStorage.getItem(snoozeKey) || 0);
+        if (Date.now() < dismissedUntil) return;
+        const locationModal = document.getElementById("location-modal");
+        if (locationModal && !locationModal.classList.contains("hidden")) {
+          window.setTimeout(showBannerWhenReady, 4000);
+          return;
+        }
+        banner.classList.add("visible");
+      }
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPromptEvent = event;
+        window.setTimeout(showBannerWhenReady, 4500);
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (!installPromptEvent) return;
+        installPromptEvent.prompt();
+        await installPromptEvent.userChoice;
+        installPromptEvent = null;
+        banner.classList.remove("visible");
+      });
+
+      dismissButton.addEventListener("click", () => {
+        banner.classList.remove("visible");
+        localStorage.setItem(snoozeKey, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+      });
+
+      window.addEventListener("appinstalled", () => {
+        banner.classList.remove("visible");
+        installPromptEvent = null;
+      });
+    })();
   </script>
+
 </body>
 </html>
