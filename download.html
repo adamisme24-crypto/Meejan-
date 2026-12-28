@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meezan — Prayer Times, Qibla &amp; Qada Tracker</title>
-  <meta name="description" content="Accurate prayer times, live Qibla compass, daily tracker, Qada planner, home-screen widget, and optional cloud sync. Free Android APK v1.0.0." />
+  <meta name="description" content="Accurate prayer times, live Qibla compass, daily tracker, Qada planner, home-screen widget, and optional cloud sync. Free latest Android APK." />
 
   <!-- Clean app preview card for WhatsApp, Messenger, Instagram & Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Meezan" />
   <meta property="og:title" content="Meezan — Prayer Times, Qibla &amp; Qada Tracker" />
-  <meta property="og:description" content="Accurate prayer times, live Qibla compass, daily tracker, Qada planner, live home-screen widget &amp; cloud sync. Free Android APK (v1.0.0)." />
+  <meta property="og:description" content="Accurate prayer times, live Qibla compass, daily tracker, Qada planner, live home-screen widget &amp; cloud sync. Free latest Android APK." />
   <meta property="og:image" content="https://adamisme24-crypto.github.io/Meejan-/share-banner.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -115,7 +115,7 @@
 <body>
   <main class="card">
     <img src="./icon-512.png" alt="Meezan logo" class="icon" />
-    <div class="badge">Free • Android v1.0.0</div>
+    <div class="badge" id="version-badge">Free • Latest Android</div>
     <h1>Meezan</h1>
     <p class="desc">Prayer times, live Qibla compass, daily tracker, and Qada planner — with a live home-screen widget and optional cloud sync.</p>
     <div class="features">
@@ -125,13 +125,46 @@
       <span class="pill">Offline Alarms</span>
       <span class="pill">Cloud Sync</span>
     </div>
-    <a class="btn btn-primary" href="https://github.com/adamisme24-crypto/Meejan-App/releases/latest/download/Meezan.apk">
-      Download Meezan.apk (3.67 MB)
+    <a class="btn btn-primary" id="download-btn" href="https://github.com/adamisme24-crypto/Meejan-App/releases/latest/download/Meezan.apk">
+      Download Latest Meezan.apk
     </a>
-    <a class="btn btn-secondary" href="./">
+    <a class="btn-secondary btn" href="./">
       Open Web / iPhone Version
     </a>
     <p class="note">On Android, tap <strong>Download anyway</strong> or allow <strong>Install unknown apps</strong> when prompted.</p>
   </main>
+
+  <script>
+    (function () {
+      var badge = document.getElementById('version-badge');
+      var btn = document.getElementById('download-btn');
+      var apiUrl = 'https://api.github.com/repos/adamisme24-crypto/Meejan-App/releases/latest';
+
+      fetch(apiUrl, { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (!data || !data.tag_name) return;
+          var tag = String(data.tag_name).replace(/^v/i, '');
+          if (badge) badge.textContent = 'Free • Android v' + tag;
+
+          var apk = null;
+          if (Array.isArray(data.assets)) {
+            apk = data.assets.find(function (a) {
+              return a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk');
+            });
+          }
+          if (btn) {
+            if (apk && apk.browser_download_url) btn.href = apk.browser_download_url;
+            if (apk && typeof apk.size === 'number' && apk.size > 0) {
+              var mb = (apk.size / (1024 * 1024)).toFixed(2);
+              btn.textContent = 'Download Meezan.apk (' + mb + ' MB)';
+            } else {
+              btn.textContent = 'Download Meezan v' + tag;
+            }
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>
