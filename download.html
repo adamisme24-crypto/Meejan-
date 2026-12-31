@@ -154,7 +154,7 @@
             });
           }
           if (btn) {
-            if (apk && apk.browser_download_url) btn.href = apk.browser_download_url;
+            if (apk && typeof apk.browser_download_url === 'string' && apk.browser_download_url.indexOf('https://github.com/adamisme24-crypto/Meejan-App/') === 0) btn.href = apk.browser_download_url;
             if (apk && typeof apk.size === 'number' && apk.size > 0) {
               var mb = (apk.size / (1024 * 1024)).toFixed(2);
               btn.textContent = 'Download Meezan.apk (' + mb + ' MB)';
